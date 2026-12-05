@@ -52,7 +52,10 @@ var I18N = {
     approve: "✅ قبول", reject: "❌ رفض", nationalId: "رقم البطاقة (آخر 4 أرقام):", idPhoto: "صورة البطاقة:",
     receipt: "صورة التحويل:", payMethod: "طريقة الدفع:", done: "تم ✅", copied: "تم النسخ ✅",
     myStatus: "حالة طلبك:", connFail: "تعذّر الاتصال بالخدمة — تأكد من الإنترنت وأعد تحميل الصفحة.",
-    shop: "المحل:", address: "العنوان:", demo: "بيانات تجريبية"
+    shop: "المحل:", address: "العنوان:", demo: "بيانات تجريبية",
+    gateTitle: "سجّل الأول عشان تشوف الصنايعية",
+    gateText: "بيانات الصنايعية (الأسماء والتليفونات والعناوين والصور) بتظهر بس للي مسجّلين معانا — سجّل كعميل أو كصنايعي وهتشوفهم على طول.",
+    gateCust: "تسجيل عميل", gateCraft: "تسجيل صنايعي"
   },
   en: {
     appName: "Ayez Sanayiey", tagline: "A trusted craftsman near you — all over Egypt",
@@ -89,7 +92,10 @@ var I18N = {
     approve: "✅ Approve", reject: "❌ Reject", nationalId: "National ID (last 4 digits):", idPhoto: "ID photo:",
     receipt: "Transfer screenshot:", payMethod: "Payment method:", done: "Done ✅", copied: "Copied ✅",
     myStatus: "Your request status:", connFail: "Could not connect — check your internet and reload the page.",
-    shop: "Shop:", address: "Address:", demo: "Demo data"
+    shop: "Shop:", address: "Address:", demo: "Demo data",
+    gateTitle: "Register first to see the craftsmen",
+    gateText: "Craftsmen details (names, phones, addresses, photos) are only shown to registered members — register as a customer or a craftsman to see them right away.",
+    gateCust: "Register as customer", gateCraft: "Register as craftsman"
   }
 };
 function t(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.ar[k] || k; }
@@ -136,6 +142,52 @@ function copyText(txt, btn) {
 function fallbackCopy(txt) {
   var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
   ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+}
+
+// ---------- بوابة الوصول: بيانات الصنايعية للمسجّلين والأدمن فقط ----------
+// قرار إسلام: زائر لم يسجّل لا يرى أي بطاقة صنايعي ولا أسماء ولا تليفونات ولا صور ولا حتى العدد.
+// دي واجهة فقط — الفرض الحقيقي في firestore.rules (مجموعة members + دالة isMember).
+var accessGranted = false;
+function markRegistered() {
+  accessGranted = true;
+  try { localStorage.setItem('ayez_registered', '1'); } catch (e) {}
+  var g = el('gateBox'); if (g) g.classList.add('hidden');
+}
+function ensureMemberDoc() {
+  // مستند members/{uid} — هو اللي قواعد Firestore بتعتمد عليه للقراءة. تجاهل الخطأ لو موجود أصلاً.
+  if (!currentUser) return;
+  db.collection('members').doc(currentUser.uid).set({ createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+}
+function checkAccess() {
+  // أدمن؟ عنده مستند members؟ مالك مستند تسجيل (صنايعي/عميل)؟ — أي واحدة تكفي.
+  if (!currentUser) return Promise.resolve(false);
+  var uid = currentUser.uid;
+  try {
+    if (localStorage.getItem('ayez_registered') === '1') {
+      accessGranted = true; ensureMemberDoc();
+      return Promise.resolve(true);
+    }
+  } catch (e) {}
+  function ownerCheck() {
+    return db.collection('craftsmen').where('ownerUid', '==', uid).limit(1).get().then(function (s) {
+      if (!s.empty) return true;
+      return db.collection('customers').where('ownerUid', '==', uid).limit(1).get().then(function (s2) { return !s2.empty; });
+    });
+  }
+  return db.collection('members').doc(uid).get().then(function (d) {
+    if (d.exists) return true;
+    return db.collection('config').doc('admins').get().then(function (a) {
+      if (a.exists && a.data().uids && a.data().uids.indexOf(uid) !== -1) return true;
+      return ownerCheck();
+    }).catch(function () { return ownerCheck(); }); // قراءة config/admins مرفوضة لغير المدراء تحت القواعد الجديدة
+  }).catch(function () { return false; }).then(function (ok) {
+    if (ok) { accessGranted = true; ensureMemberDoc(); }
+    return ok;
+  });
+}
+function renderGate() {
+  var g = el('gateBox'); if (g) g.classList.remove('hidden');
+  el('results').innerHTML = '';
 }
 
 // ---------- photo compression (base64 in Firestore — free Storage alternative) ----------
@@ -269,6 +321,7 @@ function doSearch() {
 }
 function showAll() { el('fGov').value = ''; el('fCity').value = ''; el('fProf').value = ''; searchCraftsmen('', '', ''); }
 function searchCraftsmen(gov, city, prof) {
+  if (!accessGranted) { renderGate(); return; }
   var box = el('results');
   box.innerHTML = '<p class="muted">' + esc(t('loading')) + '</p>';
   // استعلام واحد فقط (status) — باقي الفلاتر تتم على الجهاز لتجنّب فهارس مركّبة.
@@ -289,6 +342,7 @@ function searchCraftsmen(gov, city, prof) {
 // ---------- profile + reviews ----------
 var currentProfileId = null, currentProfile = null, chosenStars = 5;
 function openProfile(id) {
+  if (!accessGranted) { renderGate(); showPage('home'); return; }
   db.collection('craftsmen').doc(id).get().then(function (d) {
     if (!d.exists) return;
     currentProfileId = id; currentProfile = d.data(); currentProfile.id = id;
@@ -411,6 +465,7 @@ function submitCraftsman(ev) {
     });
   }).then(function (id) {
     localStorage.setItem('ayez_my_craft', id);
+    markRegistered(); ensureMemberDoc(); // مسجّل فوراً — يشوف النتائج من غير انتظار موافقة الأدمن
     msg.innerHTML = '<div class="okmsg">' + esc(t('submitOk')) + '<br>' + esc(t('nationalId')) + ' ••••' + esc(national.slice(-4)) + '</div>';
     ev.target.reset(); el('cLivePhotoPreview').classList.add('hidden'); el('cIdPhotoPreview').classList.add('hidden');
     renderMyStatus();
@@ -441,6 +496,7 @@ function submitCustomer(ev) {
     });
   }).then(function (id) {
     localStorage.setItem('ayez_my_cust', id);
+    markRegistered(); ensureMemberDoc(); // مسجّل فوراً — يشوف النتائج من غير انتظار موافقة الأدمن
     msg.innerHTML = '<div class="okmsg">' + esc(t('submitOk')) + '</div>';
     ev.target.reset();
     renderMyStatus();
@@ -529,7 +585,10 @@ auth.onAuthStateChanged(function (user) {
     el('loading').classList.add('hidden');
     el('deviceUid').textContent = user.uid;
     renderMyStatus();
-    searchCraftsmen('', '', '');
+    checkAccess().then(function (ok) {
+      if (ok) searchCraftsmen('', '', '');
+      else renderGate();
+    });
   }
 });
 auth.signInAnonymously().catch(function () {

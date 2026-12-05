@@ -1,6 +1,10 @@
 // قواعد Firestore لتطبيق «عايز صنايعي» — تُطبَّق من Firebase Console (Firestore Database ← Rules ← Publish)
 // القواعد الحالية وضع test وتنتهي 2027-01-04 — يجب تطبيق هذه القواعد قبل ذلك التاريخ.
-// المبادئ: الصنايعية المعتمدون فقط ظاهرون للعامة؛ البطاقات والإيصالات للإدارة فقط؛ التعديل/الحذف للإدارة فقط.
+// ⚠️ تحديث 2026-12-05 (قرار إسلام): بيانات الصنايعية مخفية عن أي زائر لم يسجّل —
+// القراءة للمسجّلين فقط (مستند في members مفتاحه الـ UID) أو صاحب البيانات أو الأدمن.
+// ⚠️ القواعد دي لسه في الملف المحلي بس — لازم تُطبَّق من الكونسول قبل 2027-01-04
+// مع باقي القواعد الأمنية. الملف المحلي وحده لا يغيّر شيئاً على قاعدة البيانات.
+// المبادئ: الصنايعية المعتمدون ظاهرون للمسجّلين فقط؛ البطاقات والإيصالات للإدارة فقط؛ التعديل/الحذف للإدارة فقط.
 // الإدارة: أضِف الـ UID المجهول الخاص بإسلام إلى مستند config/admins (حقل uids: مصفوفة) من الكونسول.
 rules_version = '2';
 service cloud.firestore {
@@ -17,10 +21,24 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == ownerUid;
     }
 
+    // مسجّل معانا: عنده مستند في members مفتاحه هو الـ UID نفسه (يُكتب من التطبيق عند نجاح أي تسجيل).
+    function isMember() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+
+    // ---- الأعضاء المسجّلون: مستند واحد لكل مستخدم مسجّل (UID هو مفتاح المستند) ----
+    match /members/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid || isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['createdAt']);
+      allow update, delete: if isAdmin();
+    }
+
     // ---- الصنايعية: بيانات عامة فقط (لا بطاقة ولا رقم بطاقة ولا إيصال هنا) ----
+    // القراءة: صاحب البيانات أو مسجّل (members) أو أدمن — غير المسجّلين لا يرون شيئاً حتى العدد.
     match /craftsmen/{id} {
-      allow read: if resource.data.status == 'approved'
-        || isOwner(resource.data.ownerUid) || isAdmin();
+      allow read: if isOwner(resource.data.ownerUid) || isMember() || isAdmin();
       allow create: if isSignedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'pending'
@@ -30,7 +48,8 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
 
       match /reviews/{rid} {
-        allow read: if get(/databases/$(database)/documents/craftsmen/$(id)).data.status == 'approved';
+        allow read: if (isMember() || isAdmin())
+          && get(/databases/$(database)/documents/craftsmen/$(id)).data.status == 'approved';
         allow create: if isSignedIn()
           && request.resource.data.keys().hasOnly(['stars', 'authorName', 'comment', 'createdAt'])
           && request.resource.data.stars >= 1 && request.resource.data.stars <= 5;

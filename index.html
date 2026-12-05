@@ -89,6 +89,12 @@ footer .sig { font-family: "Great Vibes", cursive; font-size: 1.4rem; color: #0f
     <button class="btn" onclick="doSearch()" data-i18n="searchBtn">🔍 ابحث</button>
     <button class="btn secondary" onclick="showAll()" data-i18n="showAllBtn">عرض الكل</button>
   </div>
+  <div id="gateBox" class="card hidden">
+    <h2 data-i18n="gateTitle">سجّل الأول عشان تشوف الصنايعية</h2>
+    <p data-i18n="gateText">بيانات الصنايعية (الأسماء والتليفونات والعناوين والصور) بتظهر بس للي مسجّلين معانا — سجّل كعميل أو كصنايعي وهتشوفهم على طول.</p>
+    <button class="btn" onclick="showPage('regCust')" data-i18n="gateCust">تسجيل عميل</button>
+    <button class="btn secondary" onclick="showPage('regCraft')" data-i18n="gateCraft">تسجيل صنايعي</button>
+  </div>
   <div id="results"></div>
   <div class="adslot" data-i18n="adSlot">مساحة إعلانية — AdMob (ستُفعَّل قريباً)</div>
 </section>
