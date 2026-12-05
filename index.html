@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عايز صنايعي — من توني ميديا</title>
+<link rel="stylesheet" href="GreatVibes.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; background: #f7f5f0; color: #222; line-height: 1.7; }
+header { background: #0f2a4a; color: #fff; padding: 18px 14px 14px; text-align: center; }
+header h1 { margin: 0; font-size: 1.5rem; }
+header .sig { font-family: "Great Vibes", "Snell Roundhand", "Segoe Script", cursive; font-size: 1.8rem; color: #f5c542; margin: 0; line-height: 1.3; }
+header .sub { margin: 2px 0 0; font-size: .9rem; opacity: .9; }
+#langBtn { position: absolute; top: 10px; inset-inline-start: 10px; background: #d98a00; color: #1a1a1a; border: 0; border-radius: 6px; padding: 6px 12px; font-weight: bold; cursor: pointer; }
+header { position: relative; }
+nav { display: flex; flex-wrap: wrap; background: #14365e; }
+nav button { flex: 1 1 auto; background: none; border: 0; color: #fff; padding: 11px 6px; font-size: .92rem; cursor: pointer; border-bottom: 3px solid transparent; }
+nav button.active { border-bottom-color: #f5c542; color: #f5c542; font-weight: bold; }
+main { max-width: 720px; margin: 0 auto; padding: 14px 12px 60px; }
+section.page { display: none; }
+section.page.active { display: block; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin: 12px 0; }
+.card h2 { margin: 0 0 8px; color: #0f2a4a; font-size: 1.15rem; }
+label { display: block; font-weight: bold; margin: 12px 0 4px; font-size: .95rem; }
+input[type=text], input[type=tel], input[type=number], select, textarea { width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff; }
+textarea { min-height: 70px; }
+.btn { display: inline-block; background: #d98a00; color: #1a1a1a; border: 0; border-radius: 8px; padding: 11px 22px; font-weight: bold; font-size: 1rem; cursor: pointer; text-decoration: none; margin-top: 10px; }
+.btn.secondary { background: #0f2a4a; color: #fff; }
+.btn.green { background: #1e7d32; color: #fff; }
+.btn.red { background: #b3261e; color: #fff; }
+.btn.small { padding: 7px 14px; font-size: .9rem; margin-top: 6px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.muted { color: #666; font-size: .9rem; }
+.stars { color: #d98a00; font-size: 1.1rem; letter-spacing: 2px; }
+.craft-card { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.avatar { width: 64px; height: 64px; min-width: 64px; border-radius: 50%; background: #0f2a4a; color: #f5c542; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.craft-card .info { flex: 1; }
+.craft-card .name { font-weight: bold; font-size: 1.05rem; color: #0f2a4a; }
+.badge { display: inline-block; background: #e8f5e9; color: #1e7d32; border-radius: 6px; padding: 1px 8px; font-size: .8rem; margin-inline-start: 6px; }
+.badge.pending { background: #fff8e1; color: #7a5b00; }
+.paybox { background: #fff8e1; border: 1px solid #e6c87a; border-radius: 10px; padding: 14px; margin: 12px 0; }
+.paybox .num { font-size: 1.15rem; font-weight: bold; direction: ltr; unicode-bidi: embed; }
+.adslot { background: #eceff1; border: 1px dashed #90a4ae; border-radius: 10px; text-align: center; color: #607d8b; padding: 14px; margin: 16px 0; font-size: .85rem; }
+.follow-list a { display: block; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 12px 14px; margin: 8px 0; color: #0f2a4a; text-decoration: none; font-weight: bold; }
+.err { background: #fdecea; color: #b3261e; border: 1px solid #f5c6cb; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.okmsg { background: #e8f5e9; color: #1e7d32; border: 1px solid #a5d6a7; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.hidden { display: none !important; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+img.preview { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 8px; }
+footer { text-align: center; color: #666; font-size: .85rem; padding: 18px 12px 30px; }
+footer .sig { font-family: "Great Vibes", cursive; font-size: 1.4rem; color: #0f2a4a; }
+#loading { text-align: center; padding: 30px; color: #666; }
+.star-input span { font-size: 1.6rem; cursor: pointer; color: #ccc; }
+.star-input span.on { color: #d98a00; }
+</style>
+</head>
+<body>
+<header>
+  <button id="langBtn" onclick="toggleLang()">English</button>
+  <h1>🔧 <span data-i18n="appName">عايز صنايعي</span></h1>
+  <p class="sig">Toni Media</p>
+  <p class="sub" data-i18n="tagline">صنايعي موثوق قريب منك — في كل محافظات مصر</p>
+</header>
+<nav id="mainNav">
+  <button data-page="home" class="active" onclick="showPage('home')" data-i18n="navHome">الرئيسية</button>
+  <button data-page="regCraft" onclick="showPage('regCraft')" data-i18n="navRegCraft">تسجيل صنايعي</button>
+  <button data-page="regCust" onclick="showPage('regCust')" data-i18n="navRegCust">تسجيل عميل</button>
+  <button data-page="admin" onclick="showPage('admin')" data-i18n="navAdmin">الإدارة</button>
+  <button data-page="follow" onclick="showPage('follow')" data-i18n="navFollow">تابعنا</button>
+  <button data-page="works" onclick="showPage('works')" data-i18n="navWorks">أعمال أخرى</button>
+  <button data-page="about" onclick="showPage('about')" data-i18n="navAbout">عن التطبيق</button>
+</nav>
+<main>
+<div id="loading" data-i18n="loading">جاري الاتصال بالخدمة…</div>
+<div id="connErr" class="err hidden"></div>
+
+<!-- ============ HOME / SEARCH ============ -->
+<section class="page active" id="page-home">
+  <div class="card">
+    <h2 data-i18n="searchTitle">ابحث عن صنايعي</h2>
+    <label data-i18n="gov">المحافظة</label>
+    <select id="fGov" onchange="onGovChange()"></select>
+    <label data-i18n="city">المدينة / المنطقة</label>
+    <select id="fCity"></select>
+    <label data-i18n="prof">الصنعة</label>
+    <select id="fProf"></select>
+    <button class="btn" onclick="doSearch()" data-i18n="searchBtn">🔍 ابحث</button>
+    <button class="btn secondary" onclick="showAll()" data-i18n="showAllBtn">عرض الكل</button>
+  </div>
+  <div id="results"></div>
+  <div class="adslot" data-i18n="adSlot">مساحة إعلانية — AdMob (ستُفعَّل قريباً)</div>
+</section>
+
+<!-- ============ CRAFTSMAN PROFILE ============ -->
+<section class="page" id="page-profile">
+  <button class="btn secondary small" onclick="showPage('home')" data-i18n="back">← رجوع</button>
+  <div id="profileBox"></div>
+</section>
+
+<!-- ============ REGISTER CRAFTSMAN ============ -->
+<section class="page" id="page-regCraft">
+  <div class="card">
+    <h2 data-i18n="regCraftTitle">تسجيل صنايعي جديد</h2>
+    <div id="regCraftMsg"></div>
+    <form id="craftForm" onsubmit="return submitCraftsman(event)">
+      <label data-i18n="fName">الاسم بالكامل *</label>
+      <input type="text" id="cName" required>
+      <label data-i18n="fShop">اسم المحل / الورشة</label>
+      <input type="text" id="cShop">
+      <label data-i18n="fProf">الصنعة *</label>
+      <select id="cProf" required></select>
+      <div class="row">
+        <div><label data-i18n="gov">المحافظة *</label><select id="cGov" onchange="onCGovChange()" required></select></div>
+        <div><label data-i18n="city">المدينة *</label><select id="cCity" required></select></div>
+      </div>
+      <label data-i18n="fWorkAddr">عنوان الشغل *</label>
+      <input type="text" id="cAddr" required>
+      <label data-i18n="fPhone1">رقم التليفون 1 *</label>
+      <input type="tel" id="cPhone1" required dir="ltr" style="text-align:right">
+      <label data-i18n="fPhone2">رقم التليفون 2 (اختياري)</label>
+      <input type="tel" id="cPhone2" dir="ltr" style="text-align:right">
+      <label data-i18n="fNational">رقم البطاقة (14 رقماً — للإدارة فقط) *</label>
+      <input type="text" id="cNational" inputmode="numeric" maxlength="14" pattern="[0-9]{14}" required dir="ltr" style="text-align:right">
+      <label data-i18n="fLivePhoto">صورة شخصية لايف (سيلفي) *</label>
+      <input type="file" id="cLivePhoto" accept="image/*" capture="user" required>
+      <img id="cLivePhotoPreview" class="preview hidden">
+      <label data-i18n="fIdPhoto">صورة البطاقة (للإدارة فقط) *</label>
+      <input type="file" id="cIdPhoto" accept="image/*" required>
+      <img id="cIdPhotoPreview" class="preview hidden">
+      <label data-i18n="fLoc">موقع الشغل (اختياري)</label>
+      <div class="row">
+        <button type="button" class="btn secondary small" onclick="grabGPS()">📍 <span data-i18n="gpsBtn">حدّد موقعي الحالي</span></button>
+        <button type="button" class="btn secondary small" onclick="openMapsHelper()">🗺️ <span data-i18n="mapsBtn">اختر من خرائط جوجل</span></button>
+      </div>
+      <div class="row">
+        <div><label>Latitude</label><input type="number" step="any" id="cLat" placeholder="30.0444"></div>
+        <div><label>Longitude</label><input type="number" step="any" id="cLng" placeholder="31.2357"></div>
+      </div>
+      <p class="muted" id="gpsStatus"></p>
+      <div id="payCraft"></div>
+      <button class="btn" type="submit" data-i18n="submitReg">إرسال التسجيل</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ REGISTER CUSTOMER ============ -->
+<section class="page" id="page-regCust">
+  <div class="card">
+    <h2 data-i18n="regCustTitle">تسجيل عميل (طالب خدمة)</h2>
+    <div id="regCustMsg"></div>
+    <form id="custForm" onsubmit="return submitCustomer(event)">
+      <label data-i18n="fName">الاسم بالكامل *</label>
+      <input type="text" id="uName" required>
+      <div class="row">
+        <div><label data-i18n="gov">المحافظة *</label><select id="uGov" onchange="onUGovChange()" required></select></div>
+        <div><label data-i18n="city">المدينة *</label><select id="uCity" required></select></div>
+      </div>
+      <label data-i18n="fAddr">العنوان بالتفصيل *</label>
+      <input type="text" id="uAddr" required>
+      <label data-i18n="fPhone1">رقم التليفون 1 *</label>
+      <input type="tel" id="uPhone1" required dir="ltr" style="text-align:right">
+      <label data-i18n="fPhone2">رقم التليفون 2 (اختياري)</label>
+      <input type="tel" id="uPhone2" dir="ltr" style="text-align:right">
+      <div id="payCust"></div>
+      <button class="btn" type="submit" data-i18n="submitReg">إرسال التسجيل</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section class="page" id="page-admin">
+  <div class="card">
+    <h2 data-i18n="adminTitle">لوحة الإدارة — مراجعة الطلبات</h2>
+    <p class="muted" data-i18n="adminNote">مراجعة البطاقات والإيصالات وقبول أو رفض الطلبات. هذه الصفحة للإدارة فقط.</p>
+    <p><span data-i18n="yourDeviceId">كود هذا الجهاز (للإدارة):</span> <code id="deviceUid" dir="ltr">…</code>
+    <button class="btn small secondary" onclick="copyUid()" data-i18n="copy">نسخ</button></p>
+    <div id="adminMsg"></div>
+    <div id="adminQueues"><p class="muted" data-i18n="loading">جاري التحميل…</p></div>
+  </div>
+</section>
+
+<!-- ============ FOLLOW ============ -->
+<section class="page" id="page-follow">
+  <div class="card">
+    <h2 data-i18n="followTitle">تابعنا — توني ميديا</h2>
+    <div class="follow-list" id="followList"></div>
+  </div>
+</section>
+
+<!-- ============ OTHER WORKS ============ -->
+<section class="page" id="page-works">
+  <div class="card">
+    <h2 data-i18n="worksTitle">أعمال أخرى — توني ميديا</h2>
+    <div class="follow-list" id="worksList"></div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="page" id="page-about">
+  <div class="card">
+    <h2 data-i18n="aboutTitle">عن تطبيق «عايز صنايعي»</h2>
+    <p data-i18n="aboutText">تطبيق مجاني يجمع الصنايعية وطالبي الخدمة في كل محافظات مصر. الصنايعي يسجّل بياناته وبطاقته وصورته، والإدارة تراجعها قبل ما يظهر في البحث — عشان الأمان والثقة.</p>
+    <p><b data-i18n="feeTitle">رسوم التسجيل — 10 جنيه مرة واحدة</b><br><span data-i18n="feeNote">(العشرة جنيه رسوم رمزية عشان نقدر نكمل والخدمة تتقدم بشكل أفضل)</span></p>
+    <p class="muted">Vodafone Cash: <b dir="ltr">01003959762</b><br>InstaPay: <b dir="ltr">e.toni2@instapay</b></p>
+    <p class="muted" data-i18n="version">الإصدار 1.0 — من توني ميديا (Toni Media)</p>
+  </div>
+</section>
+</main>
+<footer>
+  <p class="sig">Toni Media</p>
+  <p>عايز صنايعي © 2026 — توني ميديا</p>
+</footer>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
